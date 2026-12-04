@@ -85,6 +85,11 @@ class PretrainingDataTrainingArguments(utils.CommonDataTrainingArguments):
 
 @record
 def main():
+    # transformers 4.57 types lr_scheduler_kwargs as dict, so the CLI rejects a JSON string
+    # such as --lr_scheduler_kwargs '{"num_decay_steps": 500}'. Parse it as str instead;
+    # TrainingArguments.__post_init__ decodes the JSON.
+    TrainingArguments.__dataclass_fields__["lr_scheduler_kwargs"].type = str
+    TrainingArguments.__annotations__["lr_scheduler_kwargs"] = str
     parser = HfArgumentParser(
         (utils.ModelArguments, PretrainingDataTrainingArguments, TrainingArguments)
     )
